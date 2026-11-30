@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LYCKYLOOT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+--bg:#0b0912;--panel:#171321;--panel2:#211a30;
+--purple:#a56bff;--text:#fff;--muted:#9991aa;
+--border:#302640;--green:#51dc9a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif;padding-bottom:85px}
+header{padding:22px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.logo span{color:var(--purple)}
+.currency{background:var(--panel);border:1px solid var(--border);color:white;padding:9px;border-radius:10px}
+main{padding:10px 16px}
+.screen{display:none}
+.screen.active{display:block}
+h2{font-size:21px;margin:12px 0 16px}
+h3{font-size:16px;margin:0 0 8px}
+p{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:17px;margin-bottom:13px}
+.balance{background:linear-gradient(135deg,#38205c,#171126);border:1px solid #6840a0;border-radius:20px;padding:22px;margin-bottom:15px}
+.balance small{color:#c5b2e8}
+.amount{font-size:34px;font-weight:900;margin:10px 0}
+.purple{color:var(--purple)}
+button{border:0;border-radius:12px;padding:13px 15px;color:white;background:var(--purple);font-weight:700;font-size:13px;cursor:pointer}
+button:active{opacity:.75}
+.secondary{background:var(--panel2);border:1px solid var(--border)}
+.green{background:#236e50}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.game{background:var(--panel);border:1px solid var(--border);padding:17px 12px;border-radius:16px;min-height:105px;cursor:pointer}
+.game .emoji{font-size:27px;margin-bottom:10px}
+.game b{display:block;font-size:14px}
+.game small{color:var(--muted)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#100d18;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:10px 3px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.nav button{background:transparent;color:var(--muted);padding:7px 3px;font-size:10px;flex:1}
+.nav button.active{color:var(--purple)}
+.nav span{display:block;font-size:20px;margin-bottom:4px}
+.stat{background:var(--panel2);padding:13px;border-radius:12px}
+.stat b{font-size:20px;display:block;margin-bottom:4px}
+input{width:100%;padding:13px;background:#100d18;border:1px solid var(--border);border-radius:11px;color:white;margin:10px 0}
+.tag{color:var(--green);font-size:12px}
+.small{font-size:11px;color:var(--muted)}
+.modal-bg{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:22px;width:100%;max-width:350px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">LYCKY<span>LOOT</span></div>
+<select class="currency" id="currency" onchange="changeCurrency()">
+<option value="EUR">€ EUR</option>
+<option value="RUB">₽ RUB</option>
+<option value="UAH">₴ UAH</option>
+</select>
+</header>
+
+<main>
+
+<section class="screen active" id="home">
+<div class="balance">
+<small>YOUR BALANCE</small>
+<div class="amount" id="balance">1000 €</div>
+<div class="row">
+<span class="small">LYCKYLOOT WALLET</span>
+<button onclick="go('profile')">PROFILE →</button>
+</div>
+</div>
+
+<div class="card">
+<div class="row">
+<div><h3>🎁 Daily bonus</h3><p>Забирай ежедневную награду</p></div>
+<button id="bonusBtn" onclick="claimBonus()">+100 €</button>
+</div>
+</div>
+
+<h2>Overview</h2>
+<div class="grid">
+<div class="stat"><b id="gamesCount">0</b><small>Games played</small></div>
+<div class="stat"><b>1</b><small>Your level</small></div>
+</div>
+
+<h2>Quick access</h2>
+<div class="grid">
+<div class="game" onclick="go('games')"><div class="emoji">🎮</div><b>Games</b><small>Play now</small></div>
+<div class="game" onclick="go('top')"><div class="emoji">🏆</div><b>Leaderboard</b><small>Top players</small></div>
+</div>
+</section>
+
+<section class="screen" id="games">
+<h2>🎮 Games</h2>
+<div class="grid">
+<div class="game" onclick="openGame('Slots')"><div class="emoji">🎰</div><b>Slots</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Mines')"><div class="emoji">💣</div><b>Mines</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Dice')"><div class="emoji">🎲</div><b>Dice</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Blackjack')"><div class="emoji">🃏</div><b>Blackjack</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Roulette')"><div class="emoji">🎡</div><b>Roulette</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Tournaments')"><div class="emoji">🏆</div><b>Tournaments</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Mystery Boxes')"><div class="emoji">🎁</div><b>Mystery Boxes</b><small>Coming soon</small></div>
+<div class="game" onclick="openGame('Duels')"><div class="emoji">⚔️</div><b>Duels</b><small>Coming soon</small></div>
+</div>
+</section>
+
+<section class="screen" id="top">
+<h2>🏆 Leaderboard</h2>
+<div id="leaderboard"></div>
+<p>Демонстрационный рейтинг. Настоящий рейтинг подключается через сервер.</p>
+</section>
+
+<section class="screen" id="missions">
+<h2>🎯 Missions</h2>
+<div class="card">
+<div class="row"><h3>🎁 Daily visitor</h3><span class="tag">+50 €</span></div>
+<p>Заходи в приложение каждый день.</p>
+<button class="secondary" onclick="showModal('Mission','Задание пока демонстрационное')">View mission</button>
+</div>
+<div class="card">
+<div class="row"><h3>👥 Invite a friend</h3><span class="tag">+100 €</span></div>
+<p>Пригласи друга по своей реферальной ссылке.</p>
+<button onclick="go('profile')">Invite friends</button>
+</div>
+<div class="card">
+<div class="row"><h3>🎮 Explore games</h3><span class="tag">+75 €</span></div>
+<p>Открой раздел игр.</p>
+<button class="secondary" onclick="go('games')">Open games</button>
+</div>
+</section>
+
+<section class="screen" id="profile">
+<h2>👤 Profile</h2>
+<div class="card">
+<div class="row">
+<div><h3 id="userName">LYCKYLOOT Player</h3><p id="userId">Telegram user</p></div>
+<div style="font-size:35px">👤</div>
+</div>
+</div>
+
+<div class="grid">
+<div class="stat"><b id="profileBalance">1000 €</b><small>Balance</small></div>
+<div class="stat"><b id="profileGames">0</b><small>Games played</small></div>
+</div>
+
+<h2>Wallet</h2>
+<div class="card">
+<div class="row">
+<div><h3>⭐ DONATE</h3><p>Пополнение игрового баланса</p></div>
+<button onclick="openBotDonate()">OPEN →</button>
+</div>
+<p>Пополнение проходит непосредственно в Telegram-боте.</p>
+</div>
+
+<h2>Referral program</h2>
+<div class="card">
+<h3>🔗 Invite friends</h3>
+<p>Приглашай друзей. За каждого нового подтверждённого пользователя — 100 игровых €.</p>
+<input id="refLink" readonly>
+<button style="width:100%" onclick="copyReferral()">COPY INVITE LINK</button>
+<p class="small" id="refStatus">Приглашено друзей: 0</p>
+</div>
+
+<h2>Settings</h2>
+<div class="card">
+<div class="row"><span>🌐 Language</span>
+<select class="currency" id="language" onchange="changeLanguage()">
+<option value="ru">Русский</option>
+<option value="en">English</option>
+<option value="uk">Українська</option>
+</select>
+</div>
+</div>
+<div class="card" onclick="showModal('History','История игр скоро появится')">📜 Game history</div>
+<div class="card" onclick="showModal('Support','Обратись к владельцу бота')">💬 Support</div>
+</section>
+
+</main>
+
+<nav class="nav">
+<button class="active" onclick="go('home',this)"><span>⌂</span>HOME</button>
+<button onclick="go('games',this)"><span>🎮</span>GAMES</button>
+<button onclick="go('top',this)"><span>🏆</span>TOP</button>
+<button onclick="go('missions',this)"><span>🎯</span>MISSIONS</button>
+<button onclick="go('profile',this)"><span>👤</span>PROFILE</button>
+</nav>
+
+<div class="modal-bg" id="modal">
+<div class="modal">
+<h3 id="modalTitle">LYCKYLOOT</h3>
+<p id="modalText"></p>
+<button style="width:100%" onclick="closeModal()">OK</button>
+</div>
+</div>
+
+<script>
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();}
+
+/* ЗАМЕНИ НА СВОЙ USERNAME БОТА БЕЗ @ */
+const BOT_USERNAME="YOUR_BOT_USERNAME";
+
+let balances={EUR:1000,RUB:1000,UAH:400};
+let currency="EUR";
+let gamesPlayed=0;
+let bonusClaimed=false;
+
+const symbols={EUR:"€",RUB:"₽",UAH:"₴"};
+
+function showModal(title,text){
+document.getElementById("modalTitle").textContent=title;
+document.getElementById("modalText").textContent=text;
+document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+function go(id,btn){
+document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+if(btn)btn.classList.add("active");
+else{
+const index={home:0,games:1,top:2,missions:3,profile:4};
+if(index[id]!==undefined)document.querySelectorAll(".nav button")[index[id]].classList.add("active");
+}
+window.scrollTo(0,0);
+}
+
+function formatBalance(value){
+return Math.floor(value).toLocaleString("en-US")+" "+symbols[currency];
+}
+function updateBalance(){
+document.getElementById("balance").textContent=formatBalance(balances[currency]);
+document.getElementById("profileBalance").textContent=formatBalance(balances[currency]);
+document.getElementById("profileGames").textContent=gamesPlayed;
+document.getElementById("gamesCount").textContent=gamesPlayed;
+}
+function changeCurrency(){
+currency=document.getElementById("currency").value;
+updateBalance();
+}
+function claimBonus(){
+if(bonusClaimed){
+showModal("Daily bonus","Ты уже забрал сегодняшний бонус.");
+return;
+}
+balances[currency]+=100;
+bonusClaimed=true;
+document.getElementById("bonusBtn").textContent="CLAIMED";
+updateBalance();
+showModal("🎁 Bonus claimed","+100 "+symbols[currency]);
+}
+function openGame(name){
+showModal(name,"Эта игра пока находится в разработке.");
+}
+function changeLanguage(){
+showModal("Language","Язык выбран. Полный перевод подключим отдельно.");
+}
+
+const demoPlayers=[
+["Shadow",12500],["DarkWolf",9800],["Nexus",8700],
+["Alex",7200],["Lucky",6500],["Ghost",5400],
+["Dragon",4200],["PlayerX",3100],["Neo",2300],["Zero",1200]
+];
+document.getElementById("leaderboard").innerHTML=demoPlayers.map((p,i)=>`
+<div class="card row">
+<div><b>#${i+1} ${p[0]}</b><p>LYCKYLOOT player</p></div>
+<b class="purple">${p[1].toLocaleString()} €</b>
+</div>`).join("");
+
+const user=tg?.initDataUnsafe?.user;
+if(user){
+document.getElementById("userName").textContent=
+[user.first_name,user.last_name].filter(Boolean).join(" ")||"Player";
+document.getElementById("userId").textContent="ID: "+user.id;
+}
+
+function getReferralLink(){
+if(!user?.id)return "Открой приложение через Telegram";
+if(BOT_USERNAME==="YOUR_BOT_USERNAME")return "Сначала укажи username бота";
+return `https://t.me/${BOT_USERNAME}?start=ref_${user.id}`;
+}
+document.getElementById("refLink").value=getReferralLink();
+
+function openBotDonate(){
+if(BOT_USERNAME==="YOUR_BOT_USERNAME"){
+showModal("DONATE","Сначала укажи username своего Telegram-бота в коде.");
+return;
+}
+if(tg){
+tg.openTelegramLink(`https://t.me/${BOT_USERNAME}?start=donate`);
+}else{
+window.open(`https://t.me/${BOT_USERNAME}?start=donate`,"_blank");
+}
+}
+
+async function copyReferral(){
+const link=getReferralLink();
+if(!user?.id||BOT_USERNAME==="YOUR_BOT_USERNAME"){
+showModal("Referral","Укажи username бота и открой приложение через Telegram.");
+return;
+}
+try{
+await navigator.clipboard.writeText(link);
+showModal("Copied!","Твоя реферальная ссылка скопирована.");
+}catch(e){
+document.getElementById("refLink").select();
+showModal("Referral","Скопируй выделенную ссылку вручную.");
+}
+}
+
+function changeLanguage(){
+const lang=document.getElementById("language").value;
+showModal("Language",lang==="ru"?"Русский выбран":lang==="uk"?"Українську обрано":"English selected");
+}
+
+updateBalance();
+</script>
+</body>
+</html>
